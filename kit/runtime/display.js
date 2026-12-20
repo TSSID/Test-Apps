@@ -505,6 +505,7 @@ class Display {
                 this.ownDown = null;
                 if (tab) this._openTab(tab.i);
                 else {
+                    if (this.pageDrawsFocus) this._focus({ k: key });
                     this._press(key);
                     try { Promise.resolve(tgt.run()).catch((e) => this.log.error('target', e)); } catch (e) { this.log.error('target', e); }
                 }

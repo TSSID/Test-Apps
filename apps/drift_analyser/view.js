@@ -46,7 +46,9 @@ module.exports=function draw(c,s,actions){
         skid(389,y-11,muted);
         text('—',372,y+62,34,muted);
         c.arc(466,y-10,15,18,0,360,muted);
-        line(460,y-33,472,y-33);line(466,y-10,473,y-19);
+        line(460,y-33,472,y-33);line(466,y-33,466,y-28);
+        line(479,y-23,483,y-27);line(466,y-10,473,y-19);
+        c.circle(466,y-10,2.5,muted);
         line(780,y-11,822,y-11);line(780,y-22,780,y);line(822,y-22,822,y);
         line(1020,y,1066,y);line(1020,y,1051,y-32);
         c.arc(1020,y,21,24,45,90,muted);
@@ -54,17 +56,27 @@ module.exports=function draw(c,s,actions){
         text(e?Math.round(e.metres)+' м':'— м',776,y+62,37);
         text(e?num(e.angle)+'°':'—°',1016,y+62,37);
     }
-    row(94,s.total?'За сесію':a.last?'Останній занос':'Наступний занос',
-        s.total?(a.count?{seconds:a.duration,metres:a.distance,angle:a.integral/a.duration}:null):a.last,s.total);
-    row(254,'Найкращий занос',a.best);
-    const status=s.demo?'ДЕМО':!s.ready?'Немає актуальних даних':s.active?'Запис триває':'Запис вимкнено';
-    text(status+'   ·   Оцінка кута',48,401,23,'#d6b47d');
+    if(!s.drive){
+        row(94,s.total?'За сесію':a.last?'Останній занос':'Наступний занос',
+            s.total?(a.count?{seconds:a.duration,metres:a.distance,angle:a.integral/a.duration}:null):a.last,s.total);
+        row(254,'Найкращий занос',a.best);
+        const status=s.demo?'ДЕМО':!s.ready?'Немає актуальних даних':s.active?'Запис триває':'Запис вимкнено';
+        c.circle(55,392,6,s.demo?'#ffc16a':s.active && s.ready?'#61d491':muted);
+        text(status+'   ·   Розрахунковий кут',74,400,24,s.demo?'#ffcc81':muted);
+    }
     const focus=s.focus || 'START';
     function highlight(x,y,w,h){
         c.fillRect(x,y,w,h,'#0d080e');
         // Feather the light around the glyph and taper the underline at both ends.
         for(let i=12;i>0;i--){
-            c.circle(x+70,y+40,i*3.25,[206,8,46,3]);
+            const cx=x+(w>300?115:70);
+            const cy=y+h*0.4;
+            const pts=[];
+            for(let j=0;j<24;j++){
+                const t=j*Math.PI/12;
+                pts.push([cx+5.6*i*Math.cos(t),cy+h*0.032*i*Math.sin(t)]);
+            }
+            c.fill(pts,[206,8,46,4]);
         }
         c.gradientRect(x,y,2,h,[[0,'#140811'],[0.53,'#630e29'],[1,'#340920']]);
         const inset=Math.round(w*0.065);
@@ -72,19 +84,32 @@ module.exports=function draw(c,s,actions){
             const left=Math.round(i*(w-2*inset)/36);
             const right=Math.round((i+1)*(w-2*inset)/36);
             const a=Math.round(248*Math.min(1,(i+0.5)/6,(35.5-i)/6));
-            c.fillRect(x+inset+left,y+h-5,right-left,4,[202,20,61,a]);
+            c.fillRect(x+inset+left,y+h-8,right-left,8,[190,7,36,a*0.16]);
+            c.fillRect(x+inset+left,y+h-5,right-left,3,[217,22,67,a]);
         }
     }
     if(s.drive){
-        c.fillRect(12,38,1294,482,'#040508');
-        text('xDrive',54,102,42);
-        text('xDrive Off',54,198,32,muted);
-        text('xDrive On',54,276,32,muted);
-        c.fillRect(54,221,750,2,dim);
-        text('Перемикання приводу недоступне. Лише перегляд даних.',54,353,27);
-        text(s.rear==null?'Немає даних про розподіл моменту':
-            'Розподіл моменту за осями   ·   Передня '+num(100-s.rear)+' %   ·   Задня '+num(s.rear)+' %',54,412,26,muted);
-        text('Щоб повернутися, натисніть xDrive ще раз.',54,484,24,muted);
+        text('xDrive',52,106,40);
+        text('Розподіл крутного моменту',622,104,31);
+        ['xDrive Off','xDrive On'].forEach((label,i)=>{
+            const y=142+i*94;
+            c.gradientRect(50,y,502,92,[[0,'#131921'],[1,'#080c11']]);
+            c.fillRect(50,y+90,502,2,dim);
+            text(label,78,y+57,31,muted);
+            c.arc(510,y+45,11,13,0,360,'#757d88');
+        });
+        const valid=Number.isFinite(s.rear);
+        ['Передня вісь','Задня вісь'].forEach((label,i)=>{
+            const y=196+i*95, value=i?s.rear:100-s.rear;
+            text(label,622,y,29);
+            c.text(valid?num(value)+' %':'—',1228,y,31,white,{literal:true,align:'right'});
+            c.fillRect(622,y+19,606,6,dim);
+            if(valid && value>0)c.fillRect(622,y+19,Math.round(6.06*value),6,'#d51e40');
+        });
+        text('Перемикання недоступне',52,381,26,muted);
+        text(valid?'Поточний розподіл моменту не визначає режим приводу.':'Немає актуальних даних',622,381,22,muted);
+        c.fillRect(48,430,1190,2,dim);
+        text('Щоб повернутися, натисніть xDrive ще раз.',52,486,26);
     }
     c.fillRect(1310,38,278,482,'#070c11');
     function item(key,y,label,icon){
@@ -107,10 +132,13 @@ module.exports=function draw(c,s,actions){
             for(const dx of [-16,16])c.fillRect(x+dx-3,y+dy-7,6,14,col);
         }
     });
-    if(s.drive)return;
+    if(s.drive){
+        c.fillRect(1310,400,3,102,'#c61940');
+        return;
+    }
     function bottom(key,x,w,label){
         if(focus===key)highlight(x,435,w,85);
-        else {c.fillRect(x,435,w,85,'#10151a');c.fillRect(x,435,w,2,dim);}
+        else {c.gradientRect(x,435,w,85,[[0,'#18202a'],[1,'#080c10']]);c.fillRect(x,435,w,2,dim);}
         text(label,x+54,489,30);
         if(c.own)c.target(x,435,w,85,actions[key],key,0);
     }

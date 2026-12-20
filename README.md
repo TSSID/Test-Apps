@@ -2,7 +2,7 @@
 
 Тестове джерело MGU Store для iDrive 7. Додайте **TSSID/Test-Apps** до джерел.
 
-## M Drift Analyser 0.1.3
+## M Drift Analyser 0.1.4
 
 Незалежний експериментальний застосунок для G22. Потребує idrive7-renderd від 2.1.18. Тестувати лише на закритому майданчику. Не є продуктом BMW.
 
@@ -16,6 +16,7 @@
 python3 kit/tools/build.py drift_analyser --preview-only
 node tests/model.js
 node tests/ui.js
+node tests/render.js
 ```
 
 MGU Store збирає застосунок з SDK головного пристрою. SDK до репозиторію не входить. Бібліотеки kit взято з TSSID/ukr-apps (62ba00e) з адаптацією індикатора вибору.
