@@ -57,10 +57,14 @@ module.exports=function draw(c,s,actions){
         text(e?num(e.angle)+'°':'—°',1016,y+62,37);
     }
     if(!s.drive){
-        row(94,s.total?'За сесію':a.last?'Останній занос':'Наступний занос',
-            s.total?(a.count?{seconds:a.duration,metres:a.distance,angle:a.integral/a.duration}:null):a.last,s.total);
+        const e=a.event;
+        const live=e && {seconds:e.seconds,metres:e.metres,angle:e.area/e.seconds,stars:0};
+        row(94,s.total?'За сесію':live?'Поточний занос':a.last?'Останній занос':'Наступний занос',
+            s.total?(a.count?{seconds:a.duration,metres:a.distance,angle:a.integral/a.duration}:null):(live || a.last),s.total);
         row(254,'Найкращий занос',a.best);
-        const status=s.demo?'ДЕМО':!s.ready?'Немає актуальних даних':s.active?'Запис триває':'Запис вимкнено';
+        const status=s.demo?(s.active?'ДЕМО · Запис триває':'ДЕМО · Запис вимкнено'):
+            !s.ready?(s.missing?'Немає сигналу · '+s.missing:'Немає актуальних даних'):
+            !s.active?'Запис вимкнено':a.anchor===null?'Очікування прямолінійного руху':'Запис триває';
         c.circle(55,392,6,s.demo?'#ffc16a':s.active && s.ready?'#61d491':muted);
         text(status+'   ·   Розрахунковий кут',74,400,24,s.demo?'#ffcc81':muted);
     }
@@ -89,14 +93,17 @@ module.exports=function draw(c,s,actions){
         }
     }
     if(s.drive){
-        text('xDrive',52,106,40);
+        c.gradientRect(12,38,532,482,[[0,'#232429'],[1,'#191a1e']]);
+        c.fillRect(12,38,532,2,'#e1e1e3');
+        text('xDrive',46,102,37);
+        c.fillRect(46,131,466,1,dim);
+        text('xDrive Off / On',46,193,34,muted);
+        c.fillRect(46,224,466,1,dim);
+        text('Перемикання недоступне',46,286,27,muted);
+        text('Авто має стояти в P, двигун вимкнено,',46,341,23);
+        text('запалення ввімкнено.',46,375,23);
+        text(s.parked?'Умови стоянки виконано':'Умови стоянки не підтверджено',46,456,23,muted);
         text('Розподіл крутного моменту',622,104,31);
-        // No selectable target without confirmed control capabilities.
-        c.gradientRect(50,142,502,129,[[0,'#1b222b'],[1,'#0a0f16']]);
-        c.fillRect(50,269,502,2,dim);
-        c.text('xDrive Off / On',301,218,36,muted,{literal:true,align:'center'});
-        text('Авто має стояти в P. Запалення ввімкнено,',52,316,22);
-        text('двигун вимкнено.',52,344,22);
         const valid=Number.isFinite(s.rear);
         ['Передня вісь','Задня вісь'].forEach((label,i)=>{
             const y=196+i*95, value=i?s.rear:100-s.rear;
@@ -105,21 +112,24 @@ module.exports=function draw(c,s,actions){
             c.fillRect(622,y+19,606,6,dim);
             if(valid && value>0)c.fillRect(622,y+19,Math.round(6.06*value),6,'#d51e40');
         });
-        text(s.parked?'Умови виконано · керування недоступне':'Перемикання заблоковано',52,389,22,muted);
+
         text(valid?'Поточний розподіл моменту не визначає режим приводу.':'Немає актуальних даних',622,381,22,muted);
-        c.fillRect(48,430,1190,2,dim);
-        text('Щоб повернутися, натисніть xDrive ще раз.',52,486,26);
+        c.fillRect(622,430,616,1,dim);
+        text('Назад',680,484,29);
+        c.polyline([[657,458],[644,471],[657,484]],3,'#df2244');
+        if(c.own)c.target(600,432,670,88,actions.BACK,'BACK',0);
     }
-    c.fillRect(1310,38,278,482,'#070c11');
+    c.gradientRect(1310,38,278,482,[[0,'#0a0d12'],[1,'#04070a']]);
     function item(key,y,label,icon){
         if(key===focus)highlight(1310,y,278,118);
         else c.fillRect(1328,y+116,242,2,'#20232a');
         const ink=key?white:'#82858d';
         icon(1375,y+36,ink);
-        text(label,1334,y+96,26,ink);
+        text(label,1334,y+96,key?27:24,ink);
         if(key && c.own)c.target(1310,y,278,118,actions[key],key,0);
     }
     item('START',38,s.active?'Зупинити':'Активувати',skid);
+    c.fillRect(1324,38,250,2,'#d7d8db');
     c.polyline([[1414,55],[1442,55],[1442,83],[1414,83],[1414,55]],2,'#c4b6bc');
     if(s.active)c.polyline([[1419,69],[1426,76],[1437,61]],3,white);
     item(null,156,'M Traction Control',traction);
@@ -132,13 +142,20 @@ module.exports=function draw(c,s,actions){
         }
     });
     if(s.drive){
+        if(focus==='BACK'){
+            c.fillRect(622,508,616,3,'#d51e40');
+        }
         c.fillRect(1310,400,3,102,'#c61940');
         return;
     }
     function bottom(key,x,w,label){
         if(focus===key)highlight(x,435,w,85);
         else {c.gradientRect(x,435,w,85,[[0,'#18202a'],[1,'#080c10']]);c.fillRect(x,435,w,2,dim);}
-        text(label,x+54,489,30);
+        if(key==='RESET'){
+            c.arc(x+49,478,12,15,40,313,white);
+            c.fill([[x+32,465],[x+48,470],[x+32,477]],white);
+        } else c.fill([[x+39,464],[x+39,492],[x+61,478]],white);
+        text(label,x+82,489,30);
         if(c.own)c.target(x,435,w,85,actions[key],key,0);
     }
     bottom('RESET',12,868,'Скинути');

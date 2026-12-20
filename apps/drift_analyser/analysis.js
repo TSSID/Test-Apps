@@ -34,7 +34,10 @@ class Session {
             const e=this.event || (this.event={seconds:0,metres:0,area:0});
             e.seconds+=dt; e.metres+=v*dt; e.area+=angle*dt;
             if (e.seconds>12) this.clearMotion();
-        } else if (this.event) {
+        } else if (this.event) this.finish();
+    }
+    finish() {
+        if (this.event) {
             const e=this.event;
             this.clearMotion();
             if (e.seconds<0.6) return;
