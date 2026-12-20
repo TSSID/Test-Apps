@@ -10,9 +10,12 @@ mgu.run({async start(ctx) {
     const field=(key,name,k,b)=>v=>{
         const n=v && v[name];
         const now=Date.now();
+        // Detect gaps before a new value overwrites the old timestamp.
+        const prev=data[key];
+        const gap=prev && (now<prev.time || now-prev.time>=250);
         data[key]=Number.isInteger(n) && n>=0 && n<65535 ? {value:n*k+b,time:now} : null;
         if(!s.active || s.demo || !signals[key])return;
-        if(!data[key] || now-s.lastFrame>500){s.live.clearMotion();return;}
+        if(gap || !data[key] || now-s.lastFrame>500){s.live.clearMotion();return;}
         // Integrate once per yaw sample, independently of GPU refresh rate.
         if(key==='r'){
             if(missing(now).length)s.live.clearMotion();
@@ -78,6 +81,7 @@ mgu.run({async start(ctx) {
         s.lastFrame=now;
         const lost=missing(now);
         s.ready=!lost.length;
+        s.lowSpeed=s.ready && data.v.value<15;
         s.missing=lost.length===1?signals[lost[0]]:null;
         if(s.active){
             if(s.demo){

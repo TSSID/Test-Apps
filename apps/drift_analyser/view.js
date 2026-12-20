@@ -64,8 +64,8 @@ module.exports=function draw(c,s,actions){
         row(254,'Найкращий занос',a.best);
         const status=s.demo?(s.active?'ДЕМО · Запис триває':'ДЕМО · Запис вимкнено'):
             !s.ready?(s.missing?'Немає сигналу · '+s.missing:'Немає актуальних даних'):
-            !s.active?'Запис вимкнено':a.anchor===null?'Очікування прямолінійного руху':'Запис триває';
-        c.circle(55,392,6,s.demo?'#ffc16a':s.active && s.ready?'#61d491':muted);
+            !s.active?'Запис вимкнено':s.lowSpeed?'Замір від 15 км/год':a.anchor===null?'Очікування прямолінійного руху':'Запис триває';
+        c.circle(55,392,6,s.demo?'#ffc16a':s.active && s.ready && a.anchor!=null?'#61d491':muted);
         text(status+'   ·   Розрахунковий кут',74,400,24,s.demo?'#ffcc81':muted);
     }
     const focus=s.focus || 'START';

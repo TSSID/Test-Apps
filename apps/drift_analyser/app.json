@@ -1,6 +1,6 @@
 {
   "id": "drift_analyser",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "title": "M Drift Analyser",
   "description": "Експериментальна оцінка заносу для G22 на закритій трасі. Лише читання даних. Незалежна реалізація.",
   "vendor": "custom",

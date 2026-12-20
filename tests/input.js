@@ -34,5 +34,21 @@ require(base+'app');
  now+=500;await tick();
  assert(!state.ready && !state.live.event);
  buttons.BTN_START();assert.equal(state.live.count,1);
- console.log('telemetry + stop + loss OK');
+ buttons.BTN_START();
+ await feed(0,5);await feed(20,25);
+ assert(state.live.event);
+ // Speed is missing for 250 ms, with continuous yaw and no intervening render.
+ for(let i=0;i<4;i++){
+  now+=50;
+  fields.statusLongitudinalAccelerationMassCenter({longitudinalAccelerationCentreOfGravity:32500});
+  fields.statusLateralAccelerationMassCenter({lateralAccelerationCentreOfGravity:32500});
+  fields.statusYawVelocityVehicle({yawVelocityVehicle:36768});
+ }
+ await feed(20,1);
+ assert(!state.live.event && state.live.count===1);
+ fields.statusCarSpeed2({speedVehicleCentreOfGravity:0});
+ await tick();assert(state.lowSpeed);
+ fields.statusCarSpeed2({speedVehicleCentreOfGravity:960});
+ await tick();assert(!state.lowSpeed);
+ console.log('telemetry + stop + loss + inter-frame gap + speed threshold OK');
 })().catch(e=>{console.error(e);process.exitCode=1});
