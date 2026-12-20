@@ -91,13 +91,12 @@ module.exports=function draw(c,s,actions){
     if(s.drive){
         text('xDrive',52,106,40);
         text('Розподіл крутного моменту',622,104,31);
-        ['xDrive Off','xDrive On'].forEach((label,i)=>{
-            const y=142+i*94;
-            c.gradientRect(50,y,502,92,[[0,'#131921'],[1,'#080c11']]);
-            c.fillRect(50,y+90,502,2,dim);
-            text(label,78,y+57,31,muted);
-            c.arc(510,y+45,11,13,0,360,'#757d88');
-        });
+        // No selectable target without confirmed control capabilities.
+        c.gradientRect(50,142,502,129,[[0,'#1b222b'],[1,'#0a0f16']]);
+        c.fillRect(50,269,502,2,dim);
+        c.text('xDrive Off / On',301,218,36,muted,{literal:true,align:'center'});
+        text('Авто має стояти в P. Запалення ввімкнено,',52,316,22);
+        text('двигун вимкнено.',52,344,22);
         const valid=Number.isFinite(s.rear);
         ['Передня вісь','Задня вісь'].forEach((label,i)=>{
             const y=196+i*95, value=i?s.rear:100-s.rear;
@@ -106,7 +105,7 @@ module.exports=function draw(c,s,actions){
             c.fillRect(622,y+19,606,6,dim);
             if(valid && value>0)c.fillRect(622,y+19,Math.round(6.06*value),6,'#d51e40');
         });
-        text('Перемикання недоступне',52,381,26,muted);
+        text(s.parked?'Умови виконано · керування недоступне':'Перемикання заблоковано',52,389,22,muted);
         text(valid?'Поточний розподіл моменту не визначає режим приводу.':'Немає актуальних даних',622,381,22,muted);
         c.fillRect(48,430,1190,2,dim);
         text('Щоб повернутися, натисніть xDrive ще раз.',52,486,26);

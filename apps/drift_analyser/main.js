@@ -16,6 +16,19 @@ mgu.run({async start(ctx) {
     watch('CDS2',{statusLongitudinalAccelerationMassCenter:field('x','longitudinalAccelerationCentreOfGravity',0.002,-65),
         statusLateralAccelerationMassCenter:field('a','lateralAccelerationCentreOfGravity',0.002,-65),
         statusYawVelocityVehicle:field('r','yawVelocityVehicle',0.005,-163.84)});
+    watch('CDS',{statusEngineSpeed2:field('rpm','actualValueRPMEngineCrankshaft',0.25,0)});
+    const condition=require('./kit/condition');
+    const observe=(name,fields)=>ctx.signals.watch('de.bmw.infrastructure.'+name,'1',fields,ctx.log)
+        .then(sub=>{if(sub.error)ctx.log.warn(name+' '+sub.error);}).catch(e=>ctx.log.warn(String(e)));
+    const stamp=value=>({value,time:Date.now()});
+    observe('VehicleInformation',{statusGearboxDrive:v=>{
+        const stage=v && v.statusActualStageDrive;
+        data.park=stamp(stage===1 || stage==='P');
+    }});
+    observe('VehicleCondition',{
+        VehicleCondition:v=>{data.ign=stamp(condition.fromValue(v,true));},
+        vehicleConditionNoCrc:v=>{data.alt=stamp(condition.fromValue(v,true));}
+    });
     const valid=[undefined,null,2,10,'SIGNALWERT_IST_GUELTIG','SIGNALWERT_IST_GUELTIG__REKALIBRIERUNGSBEDARF'];
     ctx.signals.watch('de.bmw.infrastructure.analytics.BasicDataSet','1',{
         basicDataSet(v){
@@ -55,6 +68,7 @@ mgu.run({async start(ctx) {
             else s.session.clearMotion();
         }
         s.rear=!s.demo && data.split && now>=data.split.time && now-data.split.time<3000 ? data.split.rear : null;
+        s.parked=require('./park')(data,now,s.demo);
         const cv=ctx.canvas(1600,520);
         const focus=ctx.display && ctx.display.focusKey;
         s.focus=focus ? focus.replace(/^(tgt:|bar:BTN_)/,'') : s.selected;
