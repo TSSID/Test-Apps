@@ -1,0 +1,58 @@
+{
+  "id": "drift_analyser",
+  "version": "0.1.3",
+  "title": "M Drift Analyser",
+  "description": "Експериментальна оцінка заносу для G22 на закритій трасі. Лише читання даних. Незалежна реалізація.",
+  "vendor": "custom",
+  "loggingId": "UDR1",
+  "mguHmi": [
+    "ID7"
+  ],
+  "requires": {
+    "idrive7-renderd": "2.1.18"
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs",
+      "statusYawVelocityVehicle": "rs"
+    },
+    "de.bmw.infrastructure.analytics.BasicDataSet": {
+      "_optional": "Розподіл моменту",
+      "basicDataSet": "s"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "M Drift Analyser",
+      "buttons": [
+        [
+          "BTN_START",
+          "Запис"
+        ],
+        [
+          "BTN_MODE",
+          "Вигляд"
+        ],
+        [
+          "BTN_RESET",
+          "Скинути"
+        ],
+        [
+          "BTN_DEMO",
+          "Демо"
+        ],
+        [
+          "BTN_DRIVE",
+          "xDrive"
+        ]
+      ]
+    }
+  ],
+  "settings": []
+}
